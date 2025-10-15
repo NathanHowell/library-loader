@@ -8,11 +8,11 @@ build = "build/build.rs"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-gtk = { version = "0.18", features = [ "v3_24_9" ] }
+gtk = { version = "0.18.2", features = [ "v3_24_9" ] }
 ll_core = { path = "../ll-core", package = "library-loader-core" }
-shellexpand = "3"
+shellexpand = "3.1.1"
 
 [build-dependencies]
-regex = "1"
-toml = "0.8 "
-serde = { version = "1.0", features = ["derive"] }
+regex = "1.12.2"
+toml = "0.9"
+serde = { version = "1.0.228", features = ["derive"] }

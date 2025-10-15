@@ -8,12 +8,12 @@ publish = false
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-serde = { version = "1", features = [ "derive" ] }
-toml = "0.8"
-notify = "6.0"
-dirs = "5.0"
-thiserror = "1"
-reqwest = { version = "0.11", features = [ "blocking", "rustls-tls" ], default-features = false }
-zip = "0.6"
-data-encoding = "2.4"
-shellexpand = "3"
+serde = { version = "1.0.228", features = [ "derive" ] }
+toml = "0.9"
+notify = "8.2.0"
+dirs = "6.0.0"
+thiserror = "2.0.17"
+reqwest = { version = "0.12.24", features = [ "blocking", "rustls-tls" ], default-features = false }
+zip = "6.0.0"
+data-encoding = "2.9.0"
+shellexpand = "3.1.1"

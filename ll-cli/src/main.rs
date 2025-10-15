@@ -1,15 +1,37 @@
 use {
+    clap::Parser,
     ll_core::{Config, ConsoleLogger, Error, Watcher},
     std::path::PathBuf,
 };
 
+#[derive(Parser, Debug)]
+#[command(
+    name = "Library Loader CLI",
+    author,
+    version,
+    about = env!("CARGO_PKG_DESCRIPTION")
+)]
+struct Cli {
+    #[arg(short, long, value_name = "config", conflicts_with = "global_config")]
+    config: Option<PathBuf>,
+    #[arg(short, long, value_name = "watch", conflicts_with = "generate")]
+    watch: Option<PathBuf>,
+    #[arg(short, long, conflicts_with = "watch")]
+    generate: bool,
+    #[arg(long, requires = "generate")]
+    overwrite: bool,
+    #[arg(short = 'u', long = "global-config", conflicts_with = "config")]
+    global_config: bool,
+}
+
 fn main() -> ll_core::Result<()> {
-    let app_yaml = clap::load_yaml!("../cli.yml");
-    let app = clap::App::from(app_yaml)
-        .about(env!("CARGO_PKG_DESCRIPTION"))
-        .author(env!("CARGO_PKG_AUTHORS"))
-        .version(env!("CARGO_PKG_VERSION"))
-        .get_matches();
+    let Cli {
+        config,
+        watch,
+        generate,
+        overwrite,
+        global_config,
+    } = Cli::parse();
 
     #[cfg(not(debug_assertions))]
     let update_handle = std::thread::spawn(|| {
@@ -28,12 +50,10 @@ fn main() -> ll_core::Result<()> {
         }
     });
 
-    let config_path = match if app.is_present("global_config") {
+    let config_path = match if global_config {
         Config::default_path()
     } else {
-        app.value_of("config")
-            .map(PathBuf::from)
-            .or(Config::get_path()?)
+        config.or(Config::get_path()?)
     } {
         Some(path) => path,
         None => {
@@ -46,8 +66,8 @@ fn main() -> ll_core::Result<()> {
         }
     };
 
-    if app.is_present("generate") {
-        if config_path.exists() && !app.is_present("overwrite") {
+    if generate {
+        if config_path.exists() && !overwrite {
             eprintln!("File {:?} already exists, quitting...", config_path);
             return Err(Error::WouldOverwrite);
         } else {
@@ -61,8 +81,8 @@ fn main() -> ll_core::Result<()> {
     println!("Using config at {:?}", config_path);
     let mut config = Config::read(Some(config_path.clone()))?;
 
-    if let Some(watch_path) = app.value_of("watch") {
-        config.settings.watch_path = watch_path.into();
+    if let Some(watch_path) = watch {
+        config.settings.watch_path = watch_path.to_string_lossy().into_owned();
     }
 
     if config.profile.username.is_empty() || config.profile.password.is_empty() {
