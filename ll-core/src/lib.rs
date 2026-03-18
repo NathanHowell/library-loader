@@ -6,7 +6,6 @@ mod error;
 mod format;
 mod logger;
 mod updates;
-mod utils;
 mod watcher;
 
 pub use {
