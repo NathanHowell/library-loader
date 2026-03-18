@@ -32,9 +32,9 @@ pub struct Watcher {
 }
 
 impl Watcher {
-    pub fn new(config: Config, loggers: Vec<Box<dyn Logger>>) -> Result<Self> {
+    pub fn new(config: Config, token: String, loggers: Vec<Box<dyn Logger>>) -> Result<Self> {
         Ok(Self {
-            token: config.profile.token(),
+            token,
             watch_path: PathBuf::from(shellexpand::full(&config.settings.watch_path)?.as_ref()),
             formats: Arc::new(config.formats()?),
             loggers: Arc::new(loggers),

@@ -9,7 +9,7 @@ use {
         ComboBoxText, Dialog, Entry, FileChooserButton, HeaderBar, IconSize, InfoBar, Label,
         ListBox, MessageType, Orientation, ResponseType, Stack, Switch, TextBuffer,
     },
-    ll_core::{Config, Format, Watcher, ECAD},
+    ll_core::{Config, Format, Profile, Watcher, ECAD},
     logger::GuiLogger,
     std::{cell::RefCell, path::PathBuf, rc::Rc, thread},
 };
@@ -32,6 +32,7 @@ pub struct Ui {
     add_format_output: FileChooserButton,
     formats_list_box: ListBox,
     info_bar_update: InfoBar,
+    profile: RefCell<Option<Profile>>,
     tx: glib::Sender<UiEvent>,
     watcher: RefCell<Option<Watcher>>,
 }
@@ -71,6 +72,7 @@ impl Ui {
             add_format_output: get_obj!(b, "add-format-output"),
             formats_list_box: get_obj!(b, "formats-list-box"),
             info_bar_update: get_obj!(b, "info-bar-update"),
+            profile: RefCell::new(None),
             tx,
             watcher: RefCell::new(None),
         });
@@ -99,7 +101,7 @@ impl Ui {
                         inner.main_stack.set_visible_child_name(name)
                     },
                     UiEvent::SetProfile(profile) => {
-                        inner.config.borrow_mut().profile = profile;
+                        *inner.profile.borrow_mut() = Some(profile);
                     }
                     UiEvent::UpdateAvailable => {
                         inner.info_bar_update.set_revealed(true);
@@ -156,7 +158,7 @@ impl Ui {
             .connect_clicked(clone!(@strong inner => move |_btn| {
                 let tx = inner.tx.clone();
                 drop(tx.send(UiEvent::SwitchStack("spinner")));
-                let profile = ll_core::Profile {
+                let profile = Profile {
                     username: inner.username_entry.text().to_string(),
                     password: inner.password_entry.text().to_string(),
                 };
@@ -242,7 +244,8 @@ impl Ui {
         get_obj!(b, Button, "start-watch-button").connect_clicked(
             clone!(@strong inner => move |_| {
                 watch_path_label.set_text(&inner.config.borrow().settings.watch_path);
-                match Watcher::new(inner.config.borrow().clone(), vec![ll_core::ConsoleLogger::new(), logger.clone()]).and_then(|mut w| { w.start()?; Ok(w) }) {
+                let token = inner.profile.borrow().as_ref().map(|p| p.token()).unwrap_or_default();
+                match Watcher::new(inner.config.borrow().clone(), token, vec![ll_core::ConsoleLogger::new(), logger.clone()]).and_then(|mut w| { w.start()?; Ok(w) }) {
                     Ok(w) => {
                         *inner.watcher.borrow_mut() = Some(w);
                         drop(inner.tx.send(UiEvent::SwitchStack("log")));
@@ -272,18 +275,25 @@ impl Ui {
     }
 
     pub fn check_logged_in(&self) {
-        if self.config.borrow().profile.is_empty() {
-            let _ = self.tx.send(UiEvent::SwitchStack("login"));
-        } else {
-            let tx = self.tx.clone();
-            let profile = self.config.borrow().profile.clone();
-            thread::spawn(move || match profile.try_auth() {
-                Ok(true) => drop(tx.send(UiEvent::SwitchStack("watch"))),
-                Ok(false) => drop(tx.send(UiEvent::SwitchStack("login"))),
-                Err(e) => {
-                    eprintln!("{:#?}", e)
-                }
-            });
+        let profile = Profile::from_netrc().ok().filter(|p| !p.is_empty());
+        match profile {
+            Some(profile) => {
+                let tx = self.tx.clone();
+                thread::spawn(move || match profile.try_auth() {
+                    Ok(true) => {
+                        drop(tx.send(UiEvent::SetProfile(profile)));
+                        drop(tx.send(UiEvent::SwitchStack("watch")));
+                    }
+                    Ok(false) => drop(tx.send(UiEvent::SwitchStack("login"))),
+                    Err(e) => {
+                        eprintln!("{:#?}", e);
+                        drop(tx.send(UiEvent::SwitchStack("login")));
+                    }
+                });
+            }
+            None => {
+                let _ = self.tx.send(UiEvent::SwitchStack("login"));
+            }
         }
     }
 

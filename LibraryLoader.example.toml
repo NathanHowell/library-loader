@@ -10,6 +10,8 @@ output_path = "~/EAGLE/libraries"
 format = "eagle"
 output_path = "~/EAGLE/libraries"
 
-[profile]
-username = ""
-password = ""
+# Credentials are read from ~/.netrc
+# Add an entry like:
+#   machine componentsearchengine.com
+#     login your_username
+#     password your_password

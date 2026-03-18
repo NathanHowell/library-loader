@@ -4,7 +4,6 @@ use {
         error::{Error, Result},
         format::{self, ECAD},
     },
-    profile::Profile,
     serde::{Deserialize, Serialize},
     std::{collections::HashMap, fs, path::PathBuf},
 };
@@ -30,7 +29,6 @@ pub struct Config {
     pub settings: Settings,
     #[serde(default)]
     pub formats: HashMap<String, Format>,
-    pub profile: Profile,
 }
 
 impl Config {
@@ -62,7 +60,7 @@ impl Config {
 
     fn path(path: Option<PathBuf>) -> Result<PathBuf> {
         path.or(Self::default_path())
-            .ok_or(Error::Other("Could not find config dir"))
+            .ok_or_else(|| Error::Other("Could not find config dir".into()))
     }
 
     pub fn default_path() -> Option<PathBuf> {
@@ -97,10 +95,6 @@ impl Default for Config {
                 recursive: false,
             },
             formats: HashMap::new(),
-            profile: Profile {
-                username: String::new(),
-                password: String::new(),
-            },
         }
     }
 }

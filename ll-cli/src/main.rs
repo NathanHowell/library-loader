@@ -1,6 +1,6 @@
 use {
     clap::Parser,
-    ll_core::{Config, ConsoleLogger, Error, Watcher},
+    ll_core::{Config, ConsoleLogger, Error, Profile, Watcher},
     std::path::PathBuf,
 };
 
@@ -85,9 +85,15 @@ fn main() -> ll_core::Result<()> {
         config.settings.watch_path = watch_path.to_string_lossy().into_owned();
     }
 
-    if config.profile.username.is_empty() || config.profile.password.is_empty() {
-        eprintln!("You're not logged in.");
-        eprintln!("Update username and password in config");
+    let profile = Profile::from_netrc().map_err(|e| {
+        eprintln!("Failed to load credentials from ~/.netrc: {e}");
+        eprintln!("Add an entry for componentsearchengine.com to ~/.netrc");
+        Error::NotLoggedIn
+    })?;
+
+    if profile.is_empty() {
+        eprintln!("Credentials in ~/.netrc are incomplete.");
+        eprintln!("Ensure login and password are set for componentsearchengine.com");
         return Err(Error::NotLoggedIn);
     }
 
@@ -97,7 +103,7 @@ fn main() -> ll_core::Result<()> {
         eprintln!("without any formats specified.");
     }
 
-    let mut watcher = Watcher::new(config, vec![ConsoleLogger::new()])?;
+    let mut watcher = Watcher::new(config, profile.token(), vec![ConsoleLogger::new()])?;
     watcher.start()?;
 
     println!("Stop by pressing <Enter>");

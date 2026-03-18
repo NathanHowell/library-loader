@@ -54,7 +54,7 @@ impl CSE {
         if !res.status().is_success() {
             return Err(Error::ServerError(res.status().as_u16()));
         } else if res_header != "application/x-zip" {
-            return Err(Error::Other("Error downloading file: Could not determine content type. This may be because the terms have changed. Log in at componentsearchengine.com and accept the new terms."));
+            return Err(Error::Other("Error downloading file: Could not determine content type. This may be because the terms have changed. Log in at componentsearchengine.com and accept the new terms.".into()));
         }
 
         let mut body = Vec::<u8>::new();

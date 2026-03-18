@@ -19,7 +19,7 @@ pub enum Error {
     #[error(transparent)]
     Shellexpand(#[from] shellexpand::LookupError<std::env::VarError>),
     #[error("Internal error: {0}")]
-    Other(&'static str),
+    Other(String),
     #[error("No config found")]
     NoConfig,
     #[error("Would overwrite file")]
