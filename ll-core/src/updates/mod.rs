@@ -3,9 +3,6 @@ use {
     serde::Deserialize,
 };
 
-mod client;
-pub use client::ClientKind;
-
 #[derive(Deserialize)]
 struct CargoToml {
     package: Package,
@@ -17,16 +14,15 @@ struct Package {
 }
 
 #[derive(Debug)]
-pub struct UpdateInfo<'l, 'u> {
-    pub local: &'l str,
+pub struct UpdateInfo<'a> {
+    pub local: &'a str,
     pub remote: String,
-    pub url: &'u str,
+    pub url: &'static str,
 }
 
-pub fn check(local_version: &str, kind: ClientKind) -> Result<Option<UpdateInfo>> {
+pub fn check(local_version: &str) -> Result<Option<UpdateInfo<'_>>> {
     let url = format!(
-        "https://raw.githubusercontent.com/olback/library-loader/master/{kind}/Cargo.toml",
-        kind = kind
+        "https://raw.githubusercontent.com/olback/library-loader/master/ll-cli/Cargo.toml",
     );
 
     let remote_toml_str = reqwest::blocking::get(url)?.text()?;

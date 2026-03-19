@@ -35,7 +35,7 @@ fn main() -> ll_core::Result<()> {
 
     #[cfg(not(debug_assertions))]
     let update_handle = std::thread::spawn(|| {
-        match ll_core::check_updates(env!("CARGO_PKG_VERSION"), ll_core::ClientKind::CLI) {
+        match ll_core::check_updates(env!("CARGO_PKG_VERSION")) {
             Ok(None) => {} // Latest version
             Ok(Some(ui)) => {
                 println!("=========================================================");

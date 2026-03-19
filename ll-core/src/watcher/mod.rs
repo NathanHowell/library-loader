@@ -62,10 +62,7 @@ impl Watcher {
         let jh = thread::spawn(move || loop {
             match rx.recv() {
                 Ok(WatcherEvent::NotifyResult(Ok(event))) => {
-                    // log_info!(&*loggers, format!("{:#?}", event));
-
                     if let NotifyEventKind::Create(NotifyCreateKind::File) = event.kind {
-                        // println!("evt: {:#?}", event);
                         for file in event.paths {
                             if file.extension().map(|e| e.to_ascii_lowercase())
                                 == Some(OsString::from("zip"))
@@ -74,7 +71,6 @@ impl Watcher {
                                 let token = token.clone();
                                 let formats = Arc::clone(&formats);
                                 let loggers_clone = Arc::clone(&loggers);
-                                // uuuh
                                 std::thread::sleep(std::time::Duration::from_millis(100));
                                 match (move || -> Result<()> {
                                     let epw = Epw::from_file(file)?;
@@ -102,7 +98,6 @@ impl Watcher {
                                 }
                             }
                         }
-                        // log_info!(&*loggers, format!("{:#?}", event));
                     }
                 }
                 Ok(WatcherEvent::NotifyResult(Err(error))) => {

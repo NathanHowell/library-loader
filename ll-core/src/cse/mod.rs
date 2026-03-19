@@ -116,34 +116,18 @@ impl CSE {
                 let mut archive = zip::ZipArchive::new(reader)?;
                 let files = format.extract(&mut archive)?;
 
-                let output_path = match format.create_folder {
-                    true => PathBuf::from(&format.output_path).join(lib_name),
-                    false => PathBuf::from(&format.output_path),
-                };
-                vec_results.push(Result { output_path, files })
+                // Some extractors (e.g. KiCad) write files directly to disk
+                // and return empty Files — only produce a Result when there
+                // are files for save() to handle.
+                if !files.is_empty() {
+                    let output_path = match format.create_folder {
+                        true => PathBuf::from(&format.output_path).join(lib_name),
+                        false => PathBuf::from(&format.output_path),
+                    };
+                    vec_results.push(Result { output_path, files });
+                }
             }
         }
-
-        // for i in 0..archive.len() {
-        //     let mut item = archive.by_index(i)?;
-        //     let filename = String::from(item.name());
-        //     let mut files: Files = Files::new();
-
-        //     for format in &*self.formats {
-        //         format.extract(&mut files, filename, &mut item)?;
-        //     }
-
-        //     // &self
-        //     //     .config
-        //     //     .settings
-        //     //     .format
-        //     //     .extract(&mut files, filename, &mut item)?;
-        // }
-
-        // let path = match &self.config.settings.format.create_folder {
-        //     true => PathBuf::from(&self.config.settings.output_path).join(lib_name),
-        //     false => PathBuf::from(&self.config.settings.output_path),
-        // };
 
         Ok(vec_results)
     }

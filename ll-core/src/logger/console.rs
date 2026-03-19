@@ -7,14 +7,8 @@ impl ConsoleLogger {
 }
 
 impl super::Logger for ConsoleLogger {
-    fn trace(&self, data: String) {
-        println!("{}", data)
-    }
     fn info(&self, data: String) {
         println!("{}", data)
-    }
-    fn warn(&self, data: String) {
-        eprintln!("{}", data)
     }
     fn error(&self, data: String) {
         eprintln!("{}", data)

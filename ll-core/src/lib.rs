@@ -14,7 +14,6 @@ pub use {
     error::{Error, Result},
     format::ECAD,
     logger::{ConsoleLogger, Logger},
-    updates::check as check_updates,
-    updates::{ClientKind, UpdateInfo},
+    updates::{check as check_updates, UpdateInfo},
     watcher::Watcher,
 };

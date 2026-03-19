@@ -1,4 +1,4 @@
-// Component Search Enginge Url
+// Component Search Engine URL
 pub const COMPONENT_SEARCH_ENGINE_URL: &str =
     "https://componentsearchengine.com/ga/model.php?partID=";
 

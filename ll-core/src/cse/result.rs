@@ -28,14 +28,12 @@ impl Result {
 
             Ok(save_dir.canonicalize()?)
         } else {
-            // Err(new_err!("No files found for your specified library"))
             Err(Error::NoFilesInLibrary)
         }
     }
 
     fn write(path: PathBuf, data: Vec<u8>) -> error::Result<PathBuf> {
         if path.exists() {
-            // return Err(new_err!(format!("{} already exists!", p)));
             return Err(Error::WouldOverwrite);
         }
 
