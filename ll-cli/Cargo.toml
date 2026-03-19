@@ -12,3 +12,5 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 ll-core = { path = "../ll-core", package = "library-loader-core" }
 clap = { version = "4.5.49", features = [ "derive" ] }
+log = "0.4"
+env_logger = "0.11"

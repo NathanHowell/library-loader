@@ -4,7 +4,6 @@ mod cse;
 mod epw;
 mod error;
 mod format;
-mod logger;
 mod updates;
 mod watcher;
 
@@ -13,7 +12,6 @@ pub use {
     consts::LL_CONFIG,
     error::{Error, Result},
     format::ECAD,
-    logger::{ConsoleLogger, Logger},
     updates::{check as check_updates, UpdateInfo},
     watcher::Watcher,
 };

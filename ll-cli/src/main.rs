@@ -1,6 +1,6 @@
 use {
     clap::Parser,
-    ll_core::{Config, ConsoleLogger, Error, Profile, Watcher},
+    ll_core::{Config, Error, Profile, Watcher},
     std::path::PathBuf,
 };
 
@@ -25,6 +25,8 @@ struct Cli {
 }
 
 fn main() -> ll_core::Result<()> {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+
     let Cli {
         config,
         watch,
@@ -38,14 +40,14 @@ fn main() -> ll_core::Result<()> {
         match ll_core::check_updates(env!("CARGO_PKG_VERSION")) {
             Ok(None) => {} // Latest version
             Ok(Some(ui)) => {
-                println!("=========================================================");
-                println!("New update {} available!", ui.remote);
-                println!("Currently installed: {}", ui.local);
-                println!("{}", ui.url);
-                println!("=========================================================");
+                log::info!("=========================================================");
+                log::info!("New update {} available!", ui.remote);
+                log::info!("Currently installed: {}", ui.local);
+                log::info!("{}", ui.url);
+                log::info!("=========================================================");
             }
             Err(e) => {
-                eprintln!("Error checking for updates: {:?}", e);
+                log::error!("Error checking for updates: {:?}", e);
             }
         }
     });
@@ -57,28 +59,28 @@ fn main() -> ll_core::Result<()> {
     } {
         Some(path) => path,
         None => {
-            eprintln!("No config Library Loader config exists.");
-            eprintln!("You can generate a global config:");
-            eprintln!("\t{} -g -u", env!("CARGO_PKG_NAME"));
-            eprintln!("If you want go generate a local config:");
-            eprintln!("\t{} -g -c {}", env!("CARGO_PKG_NAME"), ll_core::LL_CONFIG);
+            log::error!("No Library Loader config exists.");
+            log::error!("You can generate a global config:");
+            log::error!("\t{} -g -u", env!("CARGO_PKG_NAME"));
+            log::error!("If you want to generate a local config:");
+            log::error!("\t{} -g -c {}", env!("CARGO_PKG_NAME"), ll_core::LL_CONFIG);
             return Err(Error::NoConfig);
         }
     };
 
     if generate {
         if config_path.exists() && !overwrite {
-            eprintln!("File {:?} already exists, quitting...", config_path);
+            log::error!("File {:?} already exists, quitting...", config_path);
             return Err(Error::WouldOverwrite);
         } else {
-            println!("Writing default config to {:?}", config_path);
+            log::info!("Writing default config to {:?}", config_path);
             let config = Config::default();
             config.save(Some(config_path))?;
             return Ok(());
         }
     }
 
-    println!("Using config at {:?}", config_path);
+    log::info!("Using config at {:?}", config_path);
     let mut config = Config::read(Some(config_path.clone()))?;
 
     if let Some(watch_path) = watch {
@@ -86,24 +88,24 @@ fn main() -> ll_core::Result<()> {
     }
 
     let profile = Profile::from_netrc().map_err(|e| {
-        eprintln!("Failed to load credentials from ~/.netrc: {e}");
-        eprintln!("Add an entry for componentsearchengine.com to ~/.netrc");
+        log::error!("Failed to load credentials from ~/.netrc: {e}");
+        log::error!("Add an entry for componentsearchengine.com to ~/.netrc");
         Error::NotLoggedIn
     })?;
 
     if profile.is_empty() {
-        eprintln!("Credentials in ~/.netrc are incomplete.");
-        eprintln!("Ensure login and password are set for componentsearchengine.com");
+        log::error!("Credentials in ~/.netrc are incomplete.");
+        log::error!("Ensure login and password are set for componentsearchengine.com");
         return Err(Error::NotLoggedIn);
     }
 
     if config.formats.is_empty() {
-        eprintln!("No formats specified in config.");
-        eprintln!("This is not an error but the program is useless");
-        eprintln!("without any formats specified.");
+        log::warn!("No formats specified in config.");
+        log::warn!("This is not an error but the program is useless");
+        log::warn!("without any formats specified.");
     }
 
-    let mut watcher = Watcher::new(config, profile.token(), vec![ConsoleLogger::new()])?;
+    let mut watcher = Watcher::new(config, profile.token())?;
     watcher.start()?;
 
     println!("Stop by pressing <Enter>");

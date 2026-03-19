@@ -74,24 +74,14 @@ impl CSE {
             None => String::from("unknown.zip"),
         };
 
-        #[cfg(debug_assertions)]
-        {
-            println!(
-                "-- Debug info from {file}#{line} --",
-                file = std::file!(),
-                line = std::line!()
-            );
-            println!("URL: {}", url);
-            println!("Status: {}", res.status());
-            println!("Headers {:#?}", res.headers());
-            println!("Body length: {}", body.len());
-            println!("Filename: {}", filename);
-            println!(
-                "-- End debug info from {file}#{line} --",
-                file = std::file!(),
-                line = std::line!()
-            );
-        }
+        log::debug!(
+            "URL: {} | Status: {} | Body length: {} | Filename: {}",
+            url,
+            res.status(),
+            body.len(),
+            filename
+        );
+        log::trace!("Headers: {:#?}", res.headers());
 
         self.unzip(filename, body)
     }
