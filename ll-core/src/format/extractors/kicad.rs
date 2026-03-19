@@ -10,13 +10,13 @@ pub fn extract(
     let fp_folder_str = format!("{}.pretty", format.name);
 
     //ensure we have the footprint library folder
-    let footprint_folder = PathBuf::from(&format.output_path).join(fp_folder_str.clone());
+    let footprint_folder = format.output_path.join(&fp_folder_str);
     if !footprint_folder.exists() {
         fs::create_dir_all(footprint_folder.clone())?;
     }
 
     //ensure the symbol library exists
-    let fn_lib = PathBuf::from(&format.output_path).join(format!("{}.kicad_sym", format.name));
+    let fn_lib = format.output_path.join(format!("{}.kicad_sym", format.name));
 
     if !fn_lib.exists() {
         fs::write(

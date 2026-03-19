@@ -6,7 +6,7 @@ use {
         format::{Files, Format, ECAD},
     },
     reqwest::header,
-    std::{path::PathBuf, sync::Arc},
+    std::sync::Arc,
 };
 
 mod result;
@@ -121,8 +121,8 @@ impl CSE {
                 // are files for save() to handle.
                 if !files.is_empty() {
                     let output_path = match format.create_folder {
-                        true => PathBuf::from(&format.output_path).join(lib_name),
-                        false => PathBuf::from(&format.output_path),
+                        true => format.output_path.join(lib_name),
+                        false => format.output_path.clone(),
                     };
                     vec_results.push(Result { output_path, files });
                 }
